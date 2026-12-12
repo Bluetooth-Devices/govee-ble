@@ -732,6 +732,19 @@ GVH5127_NO_NAME_SERVICE_INFO = BluetoothServiceInfo(
 )
 
 
+# Issue #304: the H60A1 ceiling light advertises the same 6 byte payload as an
+# H5127 presence sensor, but under its own GVH name.
+GVH60A1_LIGHT_SERVICE_INFO = BluetoothServiceInfo(
+    name="GVH60A12907",
+    address="D0:C9:07:12:34:56",
+    rssi=-54,
+    manufacturer_data={34883: b"\xec\x00\x02\x01\x01\x00"},
+    service_data={},
+    service_uuids=[],
+    source="local",
+)
+
+
 # Non-H5127 Govee devices that share the "manufacturer id" 0x8843. That value is
 # not a real company id: Govee packs a flags byte after 0xFF, which BlueZ reads as
 # the low byte of a little-endian company id, so 0x8843 merely means "broadcast v3,
@@ -4360,6 +4373,12 @@ def test_gvh5127_no_local_name_detected_by_mgr_id():
     assert parser.supported(service_info)
     assert parser.device_type == "H5127"
     assert parser.sensor_type is SensorType.PRESENCE
+
+
+def test_gvh60a1_light_not_detected_as_h5127():
+    """A H60A1 light named GVH60A1... must not be picked up as an H5127."""
+    parser = GoveeBluetoothDeviceData()
+    assert not parser.supported(GVH60A1_LIGHT_SERVICE_INFO)
 
 
 def test_gvh16b0_light_not_detected_as_h5127():
