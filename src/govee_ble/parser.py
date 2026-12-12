@@ -385,6 +385,10 @@ class GoveeBluetoothDeviceData(BluetoothData):
             msg_length == 6
             and data.startswith((b"\xec\x00\x01\x01", b"\xec\x00\x02\x01"))
             and ("H5127" in local_name or mgr_id in (0x8803, 0x8843))
+            # A "GVH<model>" name that is not an H5127 (such as the H60A1 ceiling
+            # light) sends the same broadcast, so the name rules it out. See
+            # issue #304.
+            and not (local_name.startswith("GVH") and "H5127" not in local_name)
         ):
             self.set_device_type("H5127")
             self.set_device_name(f"H5127{short_address(address)}")
